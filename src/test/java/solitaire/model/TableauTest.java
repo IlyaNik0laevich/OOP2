@@ -173,4 +173,16 @@ class TableauTest {
         Tableau column = faceUpColumn(c(SEVEN, SPADES), c(SIX, HEARTS));
         assertThrows(IllegalMoveException.class, column::unflipTop);
     }
+    @Test
+    void rejectsInternallyInvalidRun() {
+        Tableau column = faceUpColumn(c(SEVEN, SPADES));
+        assertFalse(column.canAccept(List.of(c(SIX, HEARTS), c(FIVE, DIAMONDS))));
+        assertFalse(column.canAccept(List.of(c(SIX, HEARTS), c(FOUR, SPADES))));
+    }
+
+    @Test
+    void dealFaceDownAfterFaceUpThrows() {
+        Tableau column = faceUpColumn(c(SEVEN, SPADES));
+        assertThrows(IllegalMoveException.class, () -> column.dealFaceDown(c(TWO, CLUBS)));
+    }
 }

@@ -16,8 +16,12 @@ public final class Tableau extends Pile {
      * Кладёт карту рубашкой вверх. Используется только при раздаче.
      *
      * @param card карта
+     * @throws IllegalMoveException если в столбце уже есть открытые карты
      */
     public void dealFaceDown(Card card) {
+        if (faceUpCount() > 0) {
+            throw new IllegalMoveException("Нельзя положить закрытую карту поверх открытых");
+        }
         push(card);
         hidden++;
     }
@@ -81,14 +85,14 @@ public final class Tableau extends Pile {
 
     /**
      * Правило приёма: на пустое место ложится король, на карту ложится карта
-     * на единицу младше и другого цвета. Проверяется нижняя карта стопки.
-     * На закрытую карту класть нельзя.
+     * на единицу младше и другого цвета. Стопка должна образовывать корректную
+     * убывающую последовательность с чередованием цвета. На закрытую карту класть нельзя.
      *
      * @param run кладёмая стопка снизу вверх
      * @return {@code true}, если стопку можно положить
      */
     public boolean canAccept(List<Card> run) {
-        if (run.isEmpty() || needsFlip()) {
+        if (run.isEmpty() || needsFlip() || !isValidRun(run)) {
             return false;
         }
         Card first = run.get(0);
@@ -97,6 +101,16 @@ public final class Tableau extends Pile {
         }
         Card top = top().orElseThrow();
         return first.rank().isDirectlyBelow(top.rank()) && first.isOppositeColorTo(top);
+    }
+    private static boolean isValidRun(List<Card> run) {
+        for (int i = 1; i < run.size(); i++) {
+            Card prev = run.get(i - 1);
+            Card curr = run.get(i);
+            if (!curr.rank().isDirectlyBelow(prev.rank()) || !curr.isOppositeColorTo(prev)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
